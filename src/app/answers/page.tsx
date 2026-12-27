@@ -19,7 +19,7 @@ const groups = TOPICS.map((topic) => ({
 export default function Page() {
   return (
     <Shell title="All the answers">
-      <Ask library={LIBRARY} />
+      <Ask library={LIBRARY} path="/answers" />
       <div className="bg-chalk">
         <div className="wrap py-20 sm:py-28">
           <h2 className="display text-5xl sm:text-7xl">

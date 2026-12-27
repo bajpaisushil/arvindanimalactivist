@@ -23,7 +23,7 @@ export default async function Home() {
   return (
     <Shell updatedAt={stats.updatedAt}>
       <Hero />
-      <Ask library={LIBRARY} />
+      <Ask library={LIBRARY} path="/" />
       <Practice />
       <MenuRap />
       <ProteinRap />

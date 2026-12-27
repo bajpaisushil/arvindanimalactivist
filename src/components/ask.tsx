@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { clock } from "@/lib/clock";
 import { DOUBTS, findDoubt, TOPICS, type Topic } from "@/lib/doubts";
 import type { Moment } from "@/lib/moments";
@@ -18,17 +18,20 @@ import { Player } from "./player";
 
 const HASH = "#doubt-";
 
-/** Keeps the address bar on a link that opens the chosen video when shared. */
-const showLink = (path: string) => history.replaceState(null, "", path);
-
 type Props = {
   /** How much of his work the search covers. */
   library: { videos: number; hours: number };
   /** A search that is already done when the page opens. */
   initial?: { words: string; moments: Moment[] };
+  /**
+   * The address of the page this is on. The 404 page leaves it out, which keeps
+   * the address bar as it is: Next.js starts that page over, and clears the
+   * search, when the address changes.
+   */
+  path?: string;
 };
 
-export function Ask({ library, initial }: Props) {
+export function Ask({ library, initial, path }: Props) {
   const [topic, setTopic] = useState<Topic | "top">("top");
   const [query, setQuery] = useState(initial?.words ?? "");
   const [slug, setSlug] = useState(DOUBTS[0].slug);
@@ -37,6 +40,19 @@ export function Ask({ library, initial }: Props) {
   );
   const [found, setFound] = useState(initial);
   const section = useRef<HTMLElement>(null);
+
+  /** Keeps the address bar on a link that opens the same thing when shared. */
+  const showLink = useCallback(
+    (link: string) => {
+      if (path) history.replaceState(null, "", link);
+    },
+    [path],
+  );
+
+  // After the Back button, the address can still be that of an old result.
+  useEffect(() => {
+    if (path && location.pathname !== path) showLink(path);
+  }, [path, showLink]);
 
   // Links such as #doubt-protein, used in the ticker, open a doubt here.
   useEffect(() => {
@@ -53,7 +69,7 @@ export function Ask({ library, initial }: Props) {
     };
     window.addEventListener("hashchange", open);
     return () => window.removeEventListener("hashchange", open);
-  }, []);
+  }, [showLink]);
 
   const words = query.trim().toLowerCase();
   const shown = words
@@ -87,7 +103,7 @@ export function Ask({ library, initial }: Props) {
       clearTimeout(timer);
       request.abort();
     };
-  }, [canSearch, isDone, words]);
+  }, [canSearch, isDone, showLink, words]);
 
   /** Undefined while the search is still running. */
   const moments = isDone ? found?.moments : undefined;
@@ -140,7 +156,17 @@ export function Ask({ library, initial }: Props) {
           <input
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (!e.target.value) showLink(path ?? "");
+            }}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || !moments?.length) return;
+              e.currentTarget.blur();
+              setMoment(moments[0]);
+              showLink(momentPath(moments[0]));
+            }}
+            enterKeyHint="search"
             placeholder="Try: lions, B12, paneer"
             className="w-full bg-transparent pt-0.5 outline-none placeholder:text-hide-soft"
           />

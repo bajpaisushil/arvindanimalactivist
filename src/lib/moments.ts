@@ -13,7 +13,7 @@ const MAX_RESULTS = 6;
 const MAX_PER_VIDEO = 2;
 
 const SMALL_WORDS = new Set(
-  "bro sir please tell say says said other others really even because people a about all am an and any are as at be been but by can could did do does for from get give go going had has have he her him his how i if in into is it its just like me my no not of on or our out she should so than that the their them then there they this to too was we were what when where which who why will with would you your vegan vegans veganism arvind".split(
+  "t s re ll ve don won isn didn doesn aren bro sir please tell say says said other others really even because people a about all am an and any are as at be been but by can could did do does for from get give go going had has have he her him his how i if in into is it its just like me my no not of on or our out she should so than that the their them then there they this to too was we were what when where which who why will with would you your vegan vegans veganism arvind".split(
     " ",
   ),
 );

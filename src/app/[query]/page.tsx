@@ -46,7 +46,12 @@ export default async function Page({ params }: Props) {
   const initial = await search(params);
   return (
     <Shell title="Search Arvind's videos">
-      <Ask key={initial.words} library={LIBRARY} initial={initial} />
+      <Ask
+        key={initial.words}
+        library={LIBRARY}
+        initial={initial}
+        path={askPath(initial.words)}
+      />
       <Practice />
     </Shell>
   );
