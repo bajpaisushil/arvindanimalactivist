@@ -58,10 +58,10 @@ export function Practice() {
         )}
         {doubt && (
           <div className="rounded-3xl bg-hide p-6 text-white sm:p-10">
-            <div className="flex items-start justify-between gap-6">
+            <div className="flex flex-col-reverse justify-between gap-4 sm:flex-row sm:gap-6">
               <p
                 aria-live="polite"
-                className="display min-h-[2lh] text-5xl sm:text-6xl"
+                className="display min-h-[2lh] min-w-0 text-5xl wrap-break-word sm:text-6xl"
               >
                 {doubt.q}
               </p>
