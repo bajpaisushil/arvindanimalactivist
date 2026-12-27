@@ -27,3 +27,11 @@ export const whatsappUrl = (text: string) =>
 /** The page for one moment in a video, made to be shared. */
 export const momentPath = ({ id, at }: { id: string; at: number }) =>
   `/moment/${id}/${at}`;
+
+const PAGE_NAMES = /^(answers|practice|food|guide|watch|story|support)$/;
+
+/** The address that searches for these words, such as /lions-eat-meat. */
+export function askPath(words: string) {
+  const slug = (words.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).join("-");
+  return `/${PAGE_NAMES.test(slug) ? `${slug}-` : slug}`;
+}

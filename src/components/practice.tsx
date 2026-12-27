@@ -40,17 +40,22 @@ export function Practice() {
             Practice for young activists. You get a doubt and {SECONDS} seconds.
             Say your answer out loud, then watch how Arvind handles the same one.
           </p>
-          {!doubt && (
+        </div>
+
+        {!doubt && (
+          <div className="flex flex-col items-start justify-between gap-10 rounded-3xl bg-hide p-6 text-white sm:p-10">
+            <p className="display text-5xl sm:text-6xl">
+              Someone at dinner says&hellip;
+            </p>
             <button
               type="button"
               onClick={next}
-              className="btn mt-8 bg-hide text-tag hover:bg-black"
+              className="btn bg-tag text-hide hover:bg-white"
             >
               Give me a doubt
             </button>
-          )}
-        </div>
-
+          </div>
+        )}
         {doubt && (
           <div className="rounded-3xl bg-hide p-6 text-white sm:p-10">
             <div className="flex items-start justify-between gap-6">

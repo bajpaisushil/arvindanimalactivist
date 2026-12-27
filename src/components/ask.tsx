@@ -5,6 +5,7 @@ import { clock } from "@/lib/clock";
 import { DOUBTS, findDoubt, TOPICS, type Topic } from "@/lib/doubts";
 import type { Moment } from "@/lib/moments";
 import {
+  askPath,
   LINKS,
   momentPath,
   SITE_URL,
@@ -23,14 +24,18 @@ const showLink = (path: string) => history.replaceState(null, "", path);
 type Props = {
   /** How much of his work the search covers. */
   library: { videos: number; hours: number };
+  /** A search that is already done when the page opens. */
+  initial?: { words: string; moments: Moment[] };
 };
 
-export function Ask({ library }: Props) {
+export function Ask({ library, initial }: Props) {
   const [topic, setTopic] = useState<Topic | "top">("top");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initial?.words ?? "");
   const [slug, setSlug] = useState(DOUBTS[0].slug);
-  const [moment, setMoment] = useState<Moment | null>(null);
-  const [found, setFound] = useState<{ words: string; moments: Moment[] }>();
+  const [moment, setMoment] = useState<Moment | null>(
+    initial?.moments[0] ?? null,
+  );
+  const [found, setFound] = useState(initial);
   const section = useRef<HTMLElement>(null);
 
   // Links such as #doubt-protein, used in the ticker, open a doubt here.
@@ -61,8 +66,9 @@ export function Ask({ library }: Props) {
       );
 
   const canSearch = words.length > 1;
+  const isDone = found?.words === words;
   useEffect(() => {
-    if (!canSearch) return;
+    if (!canSearch || isDone) return;
     const request = new AbortController();
     const timer = setTimeout(async () => {
       try {
@@ -70,7 +76,9 @@ export function Ask({ library }: Props) {
           `/api/moments?q=${encodeURIComponent(words)}`,
           { signal: request.signal },
         );
-        setFound({ words, moments: response.ok ? await response.json() : [] });
+        const results: Moment[] = response.ok ? await response.json() : [];
+        setFound({ words, moments: results });
+        if (results.length) showLink(askPath(words));
       } catch {
         if (!request.signal.aborted) setFound({ words, moments: [] });
       }
@@ -79,10 +87,10 @@ export function Ask({ library }: Props) {
       clearTimeout(timer);
       request.abort();
     };
-  }, [canSearch, words]);
+  }, [canSearch, isDone, words]);
 
   /** Undefined while the search is still running. */
-  const moments = found?.words === words ? found.moments : undefined;
+  const moments = isDone ? found?.moments : undefined;
 
   const doubt = findDoubt(slug) ?? DOUBTS[0];
   const current = moment
