@@ -17,6 +17,9 @@ import { Player } from "./player";
 
 const HASH = "#doubt-";
 
+/** Keeps the address bar on a link that opens the chosen video when shared. */
+const showLink = (path: string) => history.replaceState(null, "", path);
+
 type Props = {
   /** How much of his work the search covers. */
   library: { videos: number; hours: number };
@@ -41,7 +44,7 @@ export function Ask({ library }: Props) {
       setSlug(found.slug);
       setMoment(null);
       section.current?.scrollIntoView();
-      history.replaceState(null, "", "#ask");
+      showLink(`/answers/${found.slug}`);
     };
     window.addEventListener("hashchange", open);
     return () => window.removeEventListener("hashchange", open);
@@ -226,6 +229,7 @@ export function Ask({ library }: Props) {
                       onClick={() => {
                         setSlug(d.slug);
                         setMoment(null);
+                        showLink(`/answers/${d.slug}`);
                       }}
                       className={`flex w-full cursor-pointer items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition-colors sm:px-5 ${
                         on ? "bg-tag" : "hover:bg-chalk"
@@ -266,7 +270,10 @@ export function Ask({ library }: Props) {
                       <button
                         type="button"
                         aria-current={on || undefined}
-                        onClick={() => setMoment(m)}
+                        onClick={() => {
+                          setMoment(m);
+                          showLink(momentPath(m));
+                        }}
                         className={`grid w-full cursor-pointer grid-cols-[4.5rem_1fr] gap-x-3 rounded-2xl px-4 py-3.5 text-left transition-colors sm:px-5 ${
                           on ? "bg-tag" : "hover:bg-chalk"
                         }`}
