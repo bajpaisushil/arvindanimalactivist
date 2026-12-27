@@ -19,7 +19,7 @@ export function Support({
     <section
       id="support"
       aria-labelledby="support-title"
-      className="bg-hide text-white"
+      className="overflow-x-clip bg-hide text-white"
     >
       <div className="wrap grid grid-cols-1 gap-x-16 gap-y-14 py-20 sm:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div>

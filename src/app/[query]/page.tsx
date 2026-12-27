@@ -23,13 +23,14 @@ async function search(params: Props["params"]) {
   // Browsers and bots ask for files such as /favicon.ico.
   if (words.includes(".")) notFound();
   words = words.toLowerCase().replace(/[-+_\s]+/g, " ").trim().slice(0, 80);
-  return { words, moments: searchMoments(words) };
+  const moments = searchMoments(words);
+  if (!moments.length) notFound();
+  return { words, moments };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { words, moments } = await search(params);
   const [best] = moments;
-  if (!best) return { robots: { index: false } };
   return {
     ...pageInfo(
       askPath(words),
