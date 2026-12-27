@@ -29,7 +29,7 @@ export const revalidate = 10_800;
 export default async function Home() {
   const stats = await getStats();
   const rows = [
-    { title: "Three-hour debates", videos: stats.debates },
+    { title: "Long debates", videos: stats.debates },
     { title: "On TV and other shows", videos: stats.shows },
     { title: "Replies to famous people", videos: stats.replies },
   ];
@@ -70,7 +70,7 @@ export default async function Home() {
         <Lyrics
           id="protein"
           question="And what about proteins?"
-          answer={`He names the ${AMINO_ACIDS.length} amino acids your food must give you, in about five seconds. Plants have them all.`}
+          answer={`He names ${AMINO_ACIDS.length} amino acids in about five seconds. Plants have them all.`}
           words={AMINO_ACIDS}
           video={PROTEIN_RAP}
           hints={["Press play and keep up", "Tap any name to hear it"]}
@@ -100,7 +100,7 @@ export default async function Home() {
         >
           <div className="wrap">
             <h2 id="watch-title" className="display text-6xl sm:text-8xl">
-              Watch everything
+              Watch more
             </h2>
             <p className="mt-4 text-xl text-hide-soft">
               {stats.videos} videos so far, for {stats.subscribers} subscribers.

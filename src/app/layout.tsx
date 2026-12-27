@@ -24,7 +24,7 @@ const devanagari = Anek_Devanagari({
 });
 
 const description =
-  "Every doubt about going vegan in India, answered on video by Arvind Animal Activist. His lectures, debates, vegan guide and how to support his work.";
+  "Common doubts about going vegan in India, answered on video by Arvind Animal Activist. His lectures, debates, vegan guide and how to support his work.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

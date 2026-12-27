@@ -22,7 +22,7 @@ export function Hero() {
           </h1>
           <p className="mt-7 max-w-xl text-xl leading-snug sm:text-2xl">
             For {yearsActive()} years, Arvind Kannan has walked into classrooms, TV studios
-            and three-hour debates to answer India&rsquo;s doubts about going
+            and long debates to answer India&rsquo;s doubts about going
             vegan. Start with yours.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
