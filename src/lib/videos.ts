@@ -183,7 +183,11 @@ export const RAP = {
 };
 
 /** Word timings taken from the captions of the video above. */
-export const FOODS: { at: number; name: string }[] = [
+
+/** A word, and the second he starts saying it. */
+export type TimedWord = { at: number; name: string };
+
+export const FOODS: TimedWord[] = [
   { at: 5.78, name: "Idli" },
   { at: 6.1, name: "dosa" },
   { at: 6.5, name: "chutney" },
@@ -215,6 +219,44 @@ export const FOODS: { at: number; name: string }[] = [
   { at: 18.42, name: "vada pav" },
   { at: 18.98, name: "samosa" },
 ];
+
+/** His protein answer in a lecture Q&A. The names come at 4:06. */
+export const PROTEIN_RAP = {
+  id: "HLZ0L1DpWt4",
+  title: "Where Is The Protein? | If Eminem Was Vegan Sequel",
+  start: 245.4,
+  end: 252.4,
+};
+
+export const AMINO_ACIDS: TimedWord[] = [
+  { at: 245.96, name: "Cysteine" },
+  { at: 246.44, name: "histidine" },
+  { at: 246.92, name: "isoleucine" },
+  { at: 247.48, name: "leucine" },
+  { at: 247.84, name: "lysine" },
+  { at: 248.24, name: "methionine" },
+  { at: 248.76, name: "phenylalanine" },
+  { at: 249.32, name: "threonine" },
+  { at: 249.8, name: "tryptophan" },
+  { at: 250.28, name: "tyrosine" },
+  { at: 250.92, name: "valine" },
+];
+
+/** What he shows at NIT Trichy when students ask where the protein is. */
+export const PROTEIN_FOODS = {
+  href: "https://www.youtube.com/watch?v=RG8kY11lIgo&t=2023s",
+  names: [
+    "Soybeans",
+    "tofu",
+    "soy chunks",
+    "urad dal",
+    "channa",
+    "toor dal",
+    "ragi",
+    "wheat",
+    "amaranth",
+  ],
+};
 
 export const GUIDE = {
   id: "QbSJLMwz3cY",

@@ -26,6 +26,8 @@ type Props = {
   id: string;
   title: string;
   vertical?: boolean;
+  /** The second the video waits at until the viewer presses play. */
+  startAt?: number;
   onTime?: (seconds: number) => void;
   ref?: Ref<PlayerHandle>;
 };
@@ -39,9 +41,16 @@ type Props = {
  * youtube-nocookie.com player, which limits the ads that pay him.
  * https://developers.google.com/youtube/iframe_api_reference#playVideo
  */
-export function Player({ id, title, vertical = false, onTime, ref }: Props) {
+export function Player({
+  id,
+  title,
+  vertical = false,
+  startAt = 0,
+  onTime,
+  ref,
+}: Props) {
   const [near, setNear] = useState(false);
-  const [start, setStart] = useState(0);
+  const [start, setStart] = useState(startAt);
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const player = useRef<YTPlayer | null>(null);

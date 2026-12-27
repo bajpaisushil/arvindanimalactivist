@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { clock } from "@/lib/clock";
 import { DOUBTS, findDoubt, TOPICS, type Topic } from "@/lib/doubts";
+import type { Moment } from "@/lib/moments";
 import { LINKS, SITE_URL, watchUrl, whatsappUrl } from "@/lib/site";
 import { CopyButton } from "./copy-button";
 import { SearchIcon, WhatsAppIcon } from "./icons";
@@ -9,10 +11,17 @@ import { Player } from "./player";
 
 const HASH = "#doubt-";
 
-export function Ask() {
+type Props = {
+  /** How much of his work the search covers. */
+  library: { videos: number; hours: number };
+};
+
+export function Ask({ library }: Props) {
   const [topic, setTopic] = useState<Topic | "top">("top");
   const [query, setQuery] = useState("");
   const [slug, setSlug] = useState(DOUBTS[0].slug);
+  const [moment, setMoment] = useState<Moment | null>(null);
+  const [found, setFound] = useState<{ words: string; moments: Moment[] }>();
   const section = useRef<HTMLElement>(null);
 
   // Links such as #doubt-protein, used in the ticker, open a doubt here.
@@ -24,6 +33,7 @@ export function Ask() {
       setQuery("");
       setTopic(found.top ? "top" : found.topics[0]);
       setSlug(found.slug);
+      setMoment(null);
       section.current?.scrollIntoView();
       history.replaceState(null, "", "#ask");
     };
@@ -33,13 +43,60 @@ export function Ask() {
 
   const words = query.trim().toLowerCase();
   const shown = words
-    ? DOUBTS.filter((d) => `${d.q} ${d.title}`.toLowerCase().includes(words))
+    ? DOUBTS.filter((d) => {
+        const text = `${d.q} ${d.title}`.toLowerCase();
+        return words.split(/\s+/).every((word) => text.includes(word));
+      })
     : DOUBTS.filter((d) =>
         topic === "top" ? d.top : d.topics.includes(topic),
       );
 
-  const current = findDoubt(slug) ?? DOUBTS[0];
-  const shareUrl = `${SITE_URL}/answers/${current.slug}`;
+  const canSearch = words.length > 1;
+  useEffect(() => {
+    if (!canSearch) return;
+    const request = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `/api/moments?q=${encodeURIComponent(words)}`,
+          { signal: request.signal },
+        );
+        setFound({ words, moments: response.ok ? await response.json() : [] });
+      } catch {
+        if (!request.signal.aborted) setFound({ words, moments: [] });
+      }
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      request.abort();
+    };
+  }, [canSearch, words]);
+
+  /** Undefined while the search is still running. */
+  const moments = found?.words === words ? found.moments : undefined;
+
+  const doubt = findDoubt(slug) ?? DOUBTS[0];
+  const current = moment
+    ? {
+        ...moment,
+        heading: moment.title,
+        note: `Opens at ${clock(moment.at)}`,
+        href: `${watchUrl(moment.id)}&t=${moment.at}s`,
+        share: `https://youtu.be/${moment.id}?t=${moment.at}`,
+        message: `Arvind talks about this at ${clock(moment.at)}`,
+        lang: undefined,
+      }
+    : {
+        id: doubt.id,
+        at: 0,
+        title: doubt.title,
+        heading: doubt.q,
+        note: doubt.title,
+        href: watchUrl(doubt.id),
+        share: `${SITE_URL}/answers/${doubt.slug}`,
+        message: `${doubt.q}\nArvind answers it here`,
+        lang: doubt.lang,
+      };
 
   return (
     <section
@@ -54,8 +111,9 @@ export function Ask() {
             What&rsquo;s stopping you?
           </h2>
           <p className="mt-4 max-w-xl text-xl text-hide-soft">
-            Pick your doubt and press play. Arvind has already answered it, and
-            every play here counts as a view on his channel.
+            Pick a doubt or type your own. The search goes through{" "}
+            {library.videos} of his videos, {library.hours} hours in all, and
+            opens each one at the second your doubt comes up.
           </p>
         </div>
 
@@ -66,7 +124,7 @@ export function Ask() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search: paneer, eggs, farmers"
+            placeholder="Try: lions, B12, paneer"
             className="w-full bg-transparent pt-0.5 outline-none placeholder:text-hide-soft"
           />
         </label>
@@ -103,26 +161,27 @@ export function Ask() {
         <div className="sticky top-16 z-10 -mx-5 self-start bg-white sm:mx-0 lg:top-24">
           <div className="overflow-hidden sm:rounded-3xl">
             <Player
-              key={current.slug}
+              key={`${current.id}-${current.at}`}
               id={current.id}
               title={current.title}
+              startAt={current.at}
             />
           </div>
           <div className="hidden pt-5 lg:block">
             <p lang={current.lang} className="text-2xl leading-tight font-bold">
-              {current.q}
+              {current.heading}
             </p>
             <a
-              href={watchUrl(current.id)}
+              href={current.href}
               lang={current.lang}
               className="mt-1 inline-block text-hide-soft underline decoration-line underline-offset-4 hover:decoration-hide"
             >
-              {current.title}
+              {current.note}
             </a>
           </div>
           <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 py-3 sm:px-0 lg:pt-5">
             <a
-              href={whatsappUrl(`${current.q}\nArvind answers it here: ${shareUrl}`)}
+              href={whatsappUrl(`${current.message}: ${current.share}`)}
               target="_blank"
               rel="noopener"
               className="btn min-h-11 shrink-0 bg-board px-5 text-base text-white hover:bg-board-deep"
@@ -130,8 +189,18 @@ export function Ask() {
               <WhatsAppIcon className="size-5" />
               Send this on WhatsApp
             </a>
+            {moment && (
+              <a
+                href={current.href}
+                target="_blank"
+                rel="noopener"
+                className="btn min-h-11 shrink-0 bg-chalk px-5 text-base hover:bg-line"
+              >
+                Open on YouTube at {clock(moment.at)}
+              </a>
+            )}
             <CopyButton
-              text={shareUrl}
+              text={current.share}
               label="Copy link"
               className="btn min-h-11 shrink-0 bg-chalk px-5 text-base hover:bg-line"
             />
@@ -139,16 +208,19 @@ export function Ask() {
         </div>
 
         <div aria-live="polite">
-          {shown.length > 0 ? (
+          {shown.length > 0 && (
             <ul className="flex flex-col gap-1">
               {shown.map((d) => {
-                const on = d.slug === current.slug;
+                const on = !moment && d.slug === slug;
                 return (
                   <li key={d.slug}>
                     <button
                       type="button"
                       aria-current={on || undefined}
-                      onClick={() => setSlug(d.slug)}
+                      onClick={() => {
+                        setSlug(d.slug);
+                        setMoment(null);
+                      }}
                       className={`flex w-full cursor-pointer items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition-colors sm:px-5 ${
                         on ? "bg-tag" : "hover:bg-chalk"
                       }`}
@@ -169,7 +241,56 @@ export function Ask() {
                 );
               })}
             </ul>
-          ) : (
+          )}
+
+          {canSearch && moments?.length !== 0 && (
+            <h3
+              className={`px-4 text-base font-semibold text-hide-soft sm:px-5 ${shown.length ? "mt-6" : ""}`}
+            >
+              {moments ? "Where it comes up in his videos" : "Searching…"}
+            </h3>
+          )}
+          {canSearch && moments && moments.length > 0 && (
+            <>
+              <ul className="mt-2 flex flex-col gap-1">
+                {moments.map((m) => {
+                  const on = moment?.id === m.id && moment.at === m.at;
+                  return (
+                    <li key={`${m.id}-${m.at}`}>
+                      <button
+                        type="button"
+                        aria-current={on || undefined}
+                        onClick={() => setMoment(m)}
+                        className={`grid w-full cursor-pointer grid-cols-[4.5rem_1fr] gap-x-3 rounded-2xl px-4 py-3.5 text-left transition-colors sm:px-5 ${
+                          on ? "bg-tag" : "hover:bg-chalk"
+                        }`}
+                      >
+                        <span className="pt-0.5 text-lg font-bold tabular-nums">
+                          {clock(m.at)}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block pt-0.5 text-lg leading-snug font-semibold">
+                            {m.title}
+                          </span>
+                          <span
+                            className={`mt-1 line-clamp-2 text-base leading-snug ${on ? "" : "text-hide-soft"}`}
+                          >
+                            &ldquo;{m.text}&hellip;&rdquo;
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-3 px-4 text-base text-hide-soft sm:px-5">
+                In debates, both sides are searched. Text is from YouTube
+                captions, so some words may be wrong.
+              </p>
+            </>
+          )}
+
+          {shown.length === 0 && (!canSearch || moments?.length === 0) && (
             <p className="rounded-2xl bg-chalk p-6">
               Nothing here for &ldquo;{query.trim()}&rdquo; yet.{" "}
               <a

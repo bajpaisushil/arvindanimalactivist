@@ -1,18 +1,39 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { FOODS, RAP } from "@/lib/videos";
-import { OpenVideo } from "./lightbox";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { TimedWord } from "@/lib/videos";
 import { Player, type PlayerHandle } from "./player";
 
-const foodAt = (seconds: number) => {
-  let index = -1;
-  while (index + 1 < FOODS.length && FOODS[index + 1].at <= seconds) index++;
-  return index;
+type Props = {
+  id: string;
+  /** What somebody asked him, and how he answered. */
+  question: string;
+  answer: string;
+  words: TimedWord[];
+  video: { id: string; title: string; start: number; end: number };
+  vertical?: boolean;
+  /** Shown under the video before and after the viewer presses play. */
+  hints: [before: string, after: string];
+  className: string;
+  children: ReactNode;
 };
 
-export function Lyrics() {
-  /** Index of the food being said. -1 before the list, null when at rest. */
+/** Words that light up as he says them in the video. */
+export function Lyrics({
+  id,
+  question,
+  answer,
+  words,
+  video,
+  vertical,
+  hints,
+  className,
+  children,
+}: Props) {
+  const wordAt = (seconds: number) =>
+    words.findLastIndex((word) => word.at <= seconds);
+
+  /** Index of the word being said. -1 before the list, null when at rest. */
   const [active, setActive] = useState<number | null>(null);
   /** True once the viewer has pressed play on the video. */
   const [live, setLive] = useState(false);
@@ -33,12 +54,12 @@ export function Lyrics() {
         const from = performance.now();
         const step = (now: number) => {
           if (started.current) return;
-          const seconds = RAP.start + (now - from) / 1000;
-          if (seconds > RAP.end) {
+          const seconds = video.start + (now - from) / 1000;
+          if (seconds > video.end) {
             setActive(null);
             return;
           }
-          setActive(foodAt(seconds));
+          setActive(words.findLastIndex((word) => word.at <= seconds));
           raf = requestAnimationFrame(step);
         };
         raf = requestAnimationFrame(step);
@@ -50,39 +71,44 @@ export function Lyrics() {
       observer.disconnect();
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [video, words]);
 
   return (
     <section
-      id="menu"
-      aria-labelledby="menu-title"
-      className="bg-board text-white"
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={`text-white ${className}`}
     >
-      <div className="wrap grid grid-cols-1 gap-x-16 gap-y-10 py-20 sm:py-24 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]">
+      <div
+        className={`wrap grid grid-cols-1 gap-x-16 gap-y-10 py-20 sm:py-24 lg:grid-rows-[auto_1fr] ${vertical ? "lg:grid-cols-[minmax(0,1fr)_20rem]" : "lg:grid-cols-[minmax(0,1fr)_minmax(0,0.85fr)]"}`}
+      >
         <h2
-          id="menu-title"
+          id={`${id}-title`}
           className="text-3xl leading-[1.12] font-bold text-balance sm:text-[2.75rem]"
         >
           <span className="block">
-            &ldquo;Vegan food is pretty expensive.&rdquo;
+            &ldquo;{question}&rdquo;
           </span>
           <span className="block text-white/75">
-            A student said it. Arvind answered with a menu.
+            {answer}
           </span>
         </h2>
 
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="mx-auto w-56 lg:sticky lg:top-24 lg:w-full">
-            <div className="overflow-hidden rounded-[1.75rem] ring-8 ring-board-deep">
+          <div
+            className={`mx-auto lg:sticky lg:top-24 lg:w-full ${vertical ? "w-56" : "w-full"}`}
+          >
+            <div className="overflow-hidden rounded-[1.75rem] ring-8 ring-white/10">
               <Player
                 ref={player}
-                id={RAP.id}
-                title={RAP.title}
-                vertical
+                id={video.id}
+                title={video.title}
+                vertical={vertical}
+                startAt={Math.floor(video.start) - 2}
                 onTime={(seconds) => {
                   started.current = true;
                   setLive(true);
-                  setActive(foodAt(seconds));
+                  setActive(wordAt(seconds));
                 }}
               />
             </div>
@@ -98,7 +124,7 @@ export function Lyrics() {
                   ))}
                 </span>
               )}
-              {live ? "Tap any dish to jump to it" : "Press play and rap along"}
+              {hints[live ? 1 : 0]}
             </p>
           </div>
         </div>
@@ -108,7 +134,7 @@ export function Lyrics() {
             ref={list}
             className="flex flex-wrap gap-x-[0.34em] gap-y-[0.1em] text-[clamp(2.3rem,4.6vw,4.1rem)] leading-none font-extrabold tracking-[-0.02em] font-stretch-[78%]"
           >
-            {FOODS.map((food, i) => {
+            {words.map((word, i) => {
               const state =
                 active === null
                   ? "text-white"
@@ -119,32 +145,19 @@ export function Lyrics() {
                       : "text-white/45";
               return (
                 <button
-                  key={food.name}
+                  key={word.name}
                   type="button"
                   disabled={!live}
-                  onClick={() => player.current?.goTo(food.at - 0.15)}
+                  onClick={() => player.current?.goTo(word.at - 0.15)}
                   className={`text-left transition duration-150 enabled:cursor-pointer enabled:hover:text-white ${state}`}
                 >
-                  {food.name}
+                  {word.name}
                 </button>
               );
             })}
           </p>
 
-          <p className="mt-10 max-w-2xl text-xl leading-snug text-white/85">
-            &ldquo;Majority of our traditional Indian foods and Indo-Chinese
-            cuisine can be veganised easily by merely removing the dairy
-            component, or they&rsquo;re already vegan by default.&rdquo;
-          </p>
-
-          <OpenVideo
-            id="CRX0nwj3eXU"
-            title={'"Expensive" Vegan Food'}
-            vertical
-            className="btn mt-8 bg-tag text-hide hover:bg-white"
-          >
-            Watch his newest version
-          </OpenVideo>
+          {children}
         </div>
       </div>
     </section>

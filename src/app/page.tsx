@@ -4,15 +4,24 @@ import { Guide } from "@/components/guide";
 import { Header } from "@/components/header";
 import { Hero } from "@/components/hero";
 import { Latest } from "@/components/latest";
-import { Lightbox } from "@/components/lightbox";
+import { Lightbox, OpenVideo } from "@/components/lightbox";
 import { Lyrics } from "@/components/lyrics";
+import { Practice } from "@/components/practice";
 import { Qr } from "@/components/qr";
 import { Scroller } from "@/components/scroller";
 import { Story } from "@/components/story";
 import { Support } from "@/components/support";
 import { VideoCard } from "@/components/video-card";
+import { LIBRARY } from "@/lib/moments";
 import { LINKS, UPI_ID, UPI_LINK, watchUrl } from "@/lib/site";
 import { getStats, shortNumber } from "@/lib/stats";
+import {
+  AMINO_ACIDS,
+  FOODS,
+  PROTEIN_FOODS,
+  PROTEIN_RAP,
+  RAP,
+} from "@/lib/videos";
 
 /** Rebuild the page every 3 hours, so new videos and numbers show up. */
 export const revalidate = 10_800;
@@ -30,8 +39,58 @@ export default async function Home() {
       <Header />
       <main>
         <Hero />
-        <Ask />
-        <Lyrics />
+        <Ask library={LIBRARY} />
+        <Practice />
+
+        <Lyrics
+          id="menu"
+          question="Vegan food is pretty expensive."
+          answer="A student said it. Arvind answered with a menu."
+          words={FOODS}
+          video={RAP}
+          vertical
+          hints={["Press play and rap along", "Tap any dish to jump to it"]}
+          className="bg-board"
+        >
+          <p className="mt-10 max-w-2xl text-xl leading-snug text-white/85">
+            &ldquo;Majority of our traditional Indian foods and Indo-Chinese
+            cuisine can be veganised easily by merely removing the dairy
+            component, or they&rsquo;re already vegan by default.&rdquo;
+          </p>
+          <OpenVideo
+            id="CRX0nwj3eXU"
+            title={'"Expensive" Vegan Food'}
+            vertical
+            className="btn mt-8 bg-tag text-hide hover:bg-white"
+          >
+            Watch his newest version
+          </OpenVideo>
+        </Lyrics>
+
+        <Lyrics
+          id="protein"
+          question="And what about proteins?"
+          answer={`He names the ${AMINO_ACIDS.length} amino acids your food must give you, in about five seconds. Plants have them all.`}
+          words={AMINO_ACIDS}
+          video={PROTEIN_RAP}
+          hints={["Press play and keep up", "Tap any name to hear it"]}
+          className="bg-hide"
+        >
+          <p className="mt-10 max-w-2xl text-xl leading-snug text-white/85">
+            Where to get them, from his lecture at NIT Trichy:{" "}
+            <strong className="text-tag">
+              {PROTEIN_FOODS.names.join(", ")}.
+            </strong>{" "}
+            Put rice and dal together, he says, and you get a complete protein.
+          </p>
+          <a
+            href={PROTEIN_FOODS.href}
+            className="btn mt-8 bg-tag text-hide hover:bg-white"
+          >
+            Watch him show the list
+          </a>
+        </Lyrics>
+
         <Guide />
 
         <section

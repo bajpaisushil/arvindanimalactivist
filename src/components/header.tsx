@@ -7,6 +7,7 @@ import { CloseIcon, EarTag, MenuIcon } from "./icons";
 
 const NAV = [
   { href: "/#ask", label: "Ask a doubt" },
+  { href: "/#practice", label: "Practice" },
   { href: "/#menu", label: "Vegan menu" },
   { href: "/#guide", label: "Start here" },
   { href: "/#watch", label: "Watch" },
