@@ -244,7 +244,7 @@ export function Ask({ library, initial, path }: Props) {
             )}
             <CopyButton
               text={current.share}
-              label="Copy link"
+              label={moment ? `Copy link to ${clock(moment.at)}` : "Copy link"}
               className="btn min-h-11 shrink-0 bg-chalk px-5 text-base hover:bg-line"
             />
           </div>

@@ -77,10 +77,10 @@ export default async function Page({ params }: Props) {
             </a>
           </div>
           <Link
-            href="/answers"
+            href="/moments"
             className="mt-10 inline-block text-xl font-semibold underline underline-offset-4"
           >
-            Search another doubt
+            See more moments
           </Link>
         </div>
       </div>

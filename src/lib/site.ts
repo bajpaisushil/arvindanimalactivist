@@ -28,7 +28,7 @@ export const whatsappUrl = (text: string) =>
 export const momentPath = ({ id, at }: { id: string; at: number }) =>
   `/moment/${id}/${at}`;
 
-const PAGE_NAMES = /^(answers|practice|food|guide|watch|story|support)$/;
+const PAGE_NAMES = /^(answers|moments?|practice|food|guide|watch|story|support)$/;
 
 /** The address that searches for these words, such as /lions-eat-meat. */
 export function askPath(words: string) {

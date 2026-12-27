@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/site";
 const PAGES = [
   "",
   "/answers",
+  "/moments",
   "/practice",
   "/food",
   "/guide",
