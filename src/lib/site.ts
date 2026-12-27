@@ -23,3 +23,7 @@ export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 export const whatsappUrl = (text: string) =>
   `https://wa.me/?text=${encodeURIComponent(text)}`;
+
+/** The page for one moment in a video, made to be shared. */
+export const momentPath = ({ id, at }: { id: string; at: number }) =>
+  `/moment/${id}/${at}`;

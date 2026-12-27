@@ -82,6 +82,20 @@ function bestStretch(hits: Hit[], terms: number) {
   return stretches.find((s) => s.span <= Math.max(tightest * 1.5, 60)) ?? null;
 }
 
+const excerpt = (video: (typeof library)[number], line: number) =>
+  video.text
+    .slice(video.starts[line], video.starts[line] + 150)
+    .replace(/\s+\S*$/, "");
+
+/** The moment behind a shared link, or null if the link is wrong. */
+export function momentAt(id: string, at: number): Moment | null {
+  const video = library.find((v) => v.id === id);
+  if (!video || at > video.times[video.times.length - 1]) return null;
+  // Links start a second early, so read from the first line after that.
+  const line = Math.max(0, video.times.findIndex((time) => time > at));
+  return { id, title: video.title, at, text: excerpt(video, line) };
+}
+
 function find(patterns: RegExp[]) {
   const found: (Moment & { score: number })[] = [];
 
@@ -100,14 +114,12 @@ function find(patterns: RegExp[]) {
       const stretch = bestStretch(talk, patterns.length);
       if (!stretch) continue;
 
-      const next = video.starts.findIndex((s) => s > stretch.from);
-      const line = (next === -1 ? video.starts.length : next) - 1;
-      const text = video.text.slice(video.starts[line]);
+      const line = video.starts.findLastIndex((s) => s <= stretch.from);
       found.push({
         id: video.id,
         title: video.title,
         at: Math.max(0, video.times[line] - 1),
-        text: text.slice(0, 150).replace(/\s+\S*$/, ""),
+        text: excerpt(video, line),
         score:
           (Math.log2(1 + talk.length) * (inTitle ? 1.6 : 1)) /
           (1 + stretch.span / 80),

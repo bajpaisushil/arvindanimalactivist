@@ -4,7 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import { clock } from "@/lib/clock";
 import { DOUBTS, findDoubt, TOPICS, type Topic } from "@/lib/doubts";
 import type { Moment } from "@/lib/moments";
-import { LINKS, SITE_URL, watchUrl, whatsappUrl } from "@/lib/site";
+import {
+  LINKS,
+  momentPath,
+  SITE_URL,
+  watchUrl,
+  whatsappUrl,
+} from "@/lib/site";
 import { CopyButton } from "./copy-button";
 import { SearchIcon, WhatsAppIcon } from "./icons";
 import { Player } from "./player";
@@ -82,7 +88,7 @@ export function Ask({ library }: Props) {
         heading: moment.title,
         note: `Opens at ${clock(moment.at)}`,
         href: `${watchUrl(moment.id)}&t=${moment.at}s`,
-        share: `https://youtu.be/${moment.id}?t=${moment.at}`,
+        share: SITE_URL + momentPath(moment),
         message: `Arvind talks about this at ${clock(moment.at)}`,
         lang: undefined,
       }

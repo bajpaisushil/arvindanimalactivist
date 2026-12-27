@@ -1,21 +1,23 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { LINKS } from "@/lib/site";
 import { CloseIcon, EarTag, MenuIcon } from "./icons";
 
 const NAV = [
-  { href: "/#ask", label: "Ask a doubt" },
-  { href: "/#practice", label: "Practice" },
-  { href: "/#menu", label: "Vegan menu" },
-  { href: "/#guide", label: "Start here" },
-  { href: "/#watch", label: "Watch" },
-  { href: "/#story", label: "Story" },
+  { href: "/answers", label: "Answers" },
+  { href: "/practice", label: "Practice" },
+  { href: "/food", label: "Food" },
+  { href: "/guide", label: "Go vegan" },
+  { href: "/watch", label: "Watch" },
+  { href: "/story", label: "Story" },
 ];
 
 export function Header() {
   const menu = useRef<HTMLDivElement>(null);
+  const path = usePathname();
 
   return (
     <header className="sticky top-0 z-40 bg-tag">
@@ -32,7 +34,8 @@ export function Header() {
             <Link
               key={item.href}
               href={item.href}
-              className="pt-0.5 font-semibold underline-offset-4 hover:underline"
+              aria-current={path.startsWith(item.href) ? "page" : undefined}
+              className="pt-0.5 font-semibold decoration-2 underline-offset-4 hover:underline aria-[current]:underline"
             >
               {item.label}
             </Link>
@@ -40,7 +43,7 @@ export function Header() {
         </nav>
 
         <Link
-          href="/#support"
+          href="/support"
           className="btn min-h-11 bg-hide px-5 text-base text-tag hover:bg-black"
         >
           Support

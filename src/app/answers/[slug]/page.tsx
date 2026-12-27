@@ -97,7 +97,7 @@ export default async function Answer({ params }: PageProps<"/answers/[slug]">) {
             ))}
           </ul>
           <Link
-            href="/#ask"
+            href="/answers"
             className="btn mt-10 bg-hide text-tag hover:bg-black"
           >
             See every doubt
